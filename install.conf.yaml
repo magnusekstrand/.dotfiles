@@ -1,0 +1,241 @@
+# ---------------------------------------------------------------------------------------------
+#  Peter Merikan
+#  This is my install script for dotbot to setup and update my computer
+#
+# install.conf.yaml for dotbot https://github.com/anishathalye/dotbot
+# ---------------------------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------------------------
+# --  Initialize
+# ---------------------------------------------------------------------------------------------
+- defaults:
+    link:
+        relink: true
+        create: true
+    shell:
+        stderr: true
+
+- clean:
+    ~/:
+      force: true
+    ~/.config:
+      recursive: true
+
+# ---------------------------------------------------------------------------------------------
+# --  Setup
+# ---------------------------------------------------------------------------------------------
+
+- shell:
+    - [git submodule update --init --recursive,                                     Installing/Updating submodules]
+    - ["mkdir -p $HOME/{.config,.cache,.local/{share,state,bin}}",                  Creating XDG_* directories]
+    - ["mkdir -p $HOME/{tmp,Repos,Projects}",                                       Creating default directories]
+    - ["mkdir -p $HOME/.ssh/control; chmod 700 $HOME/.ssh",                         Creating ssh directory]
+    - ["mkdir -p $HOME/.ssl/{certs,private}; chmod 700 $HOME/.ssl",                 Creating ssl directory]
+    # - ["test -L ~/Dropbox/Notes || ln -s ~/Dropbox/Notes ~/Notes",                  Symlink notes]
+    - ["test -L ~/src || ln -s ~/Repos ~/src",                                      Symlink repos]
+
+# ---------------------------------------------------------------------------------------------
+# --  Link configs
+# ---------------------------------------------------------------------------------------------
+
+- link:
+    # aerospace
+    ~/.config/aerospace/aerospace.toml: config/aerospace/aerospace.toml
+    # alacritty
+    ~/.config/alacritty/alacritty.toml: config/alacritty/alacritty.toml
+    # bash
+    ~/.bash_aliases: config/bash/bash_aliases
+    ~/.bash_functions: config/bash/bash_functions
+    ~/.bash_profile: config/bash/bash_profile
+    ~/.bashrc: config/bash/bashrc
+    # bat
+    ~/.config/bat:
+      path: config/bat/*
+      glob: true
+    # bin
+    ~/.local/bin:
+        path: config/bin/*
+        glob: true
+    # borders
+    ~/.config/borders/bordersrc: config/borders/bordersrc
+    # delta
+    ~/.config/delta:
+        path: config/delta/*
+        glob: true
+    # direnv
+    ~/.config/direnv/direnv.toml: config/direnv/direnv.toml
+    # editorconfig
+    ~/.editorconfig: config/editorconfig/editorconfig
+    # fzf
+    ~/.config/fzf:
+      path: config/fzf/*
+      glob: true
+    # git
+    ~/.config/git:
+      path: config/git/*
+      glob: true
+    # gitui
+    ~/.config/gitui/key_bindings.ron: config/gitui/key_bindings.ron
+    # golang
+    ~/.config/go/golangrc: config/golang/golangrc
+    # go-task
+    ~/.config/go-task/Taskfile.yaml: config/go-task/Taskfile.yaml
+    # hammerspoon
+    ~/.hammerspoon/init.lua: config/hammerspoon/init.lua
+    ~/.hammerspoon/Spoons/SpoonInstall.spoon: config/hammerspoon/Spoons/SpoonInstall.spoon
+    # homebrew
+    ~/.Brewfile: config/homebrew/Brewfile
+    ~/.config/homebrew/config: config/homebrew/config
+    ~/bin/brewit: config/homebrew/brewit
+    # ideavim
+    ~/.ideavimrc: config/ideavim/ideavimrc
+    # k9s
+    ~/.config/k9s:
+      path: config/k9s/*
+      glob: true
+    # kitty
+    ~/.config/kitty:
+      path: config/kitty/*
+      glob: true
+    # lazygit
+    ~/.config/lazygit/config.yaml: config/lazygit/config.yaml
+    # lf
+    ~/.config/lf:
+      path: config/lf/*
+      glob: true
+    # lf
+    ~/.config/lsd:
+        path: config/lsd/*
+        glob: true
+    # liquidprompt
+    ~/.liquidpromptrc: config/liquidprompt/liquidpromptrc
+    # mackup
+    ~/.mackup.cfg: config/mackup/mackup.cfg
+    # macos
+    ~/bin/macos-settings: config/macos/macos-settings
+    # nix
+    ~/.config/nix/nix.conf: config/nix/nix.conf
+    # nvim
+    ~/.config/nvim:
+      path: config/nvim/*
+      glob: true
+    # nvims
+    ~/.config/nvims:
+        path: config/nvims/*
+        glob: true
+        exclude: ["config/nvims/bin"]
+    ~/.local/bin/nvims:  config/nvims/bin/nvims
+    # obsidian
+    ~/Notes/.obsidian.vimrc: config/obsidian/obsidian.vimrc
+    # powerline
+    ~/.config/powerline: config/powerline
+    #rustup
+    ~/bin/rustit: config/rust/rustit
+    # scripts
+    ~/bin/$: config/scripts/$
+    # sdkman
+    ~/bin/sdkit: config/sdkman/sdkit
+    # sheldon
+    # ~/.config/sheldon/plugins.toml: config/sheldon/plugins.toml
+    ~/.config/sheldon:
+      path: config/sheldon/*
+      glob: true
+    # shell
+    ~/.aliases: config/sh/aliases
+    ~/.functions: config/sh/functions
+    ~/.inputrc: config/sh/inputrc
+    ~/.profile: config/sh/profile
+    ~/.shrc: config/sh/shrc
+    # sketchybar
+    ~/.config/sketchybar:
+      path: config/sketchybar/*
+      glob: true
+    # spaceship-prompt
+    ~/.config/spaceship/spaceship.zsh: config/spaceship-prompt/spaceship-promptrc
+    ~/.config/spaceship/sections: config/spaceship-prompt/sections
+    # tealdeer
+    ~/.config/tealdeer:
+      path: config/tealdeer/*
+      glob: true
+    # testcontainers
+    ~/.testcontainers.properties: config/testcontainers/testcontainers.properties
+    # tmux
+    ~/.tmux.conf: config/tmux/tmux.conf
+    # tut
+    ~/.config/tut/config.ini: config/tut/config.ini
+    # vim
+    ~/.vimrc: config/vim/vimrc
+    # wezterm
+    ~/.config/wezterm:
+      path: config/wezterm/*
+      glob: true
+    # yazi
+    ~/.config/yazi:
+        path: config/yazi/*
+        glob: true
+    ~/.config/yazi/plugins:
+        path: config/yazi/plugins.local/*
+        glob: true
+    # zellij
+    ~/.config/zellij:
+      path: config/zellij/*
+      glob: true
+    # keeping plugins in git until we have a plugin manager ;-) 
+    ~/.local/share/zellij/plugins:
+        path: config/zellij/plugins/*
+        glob: true
+    # zim
+    ~/.zimrc: config/zim/zimrc
+    # zsh
+    ~/.zlogin: config/zsh/zlogin
+    ~/.zlogout: config/zsh/zlogout
+    ~/.zprofile: config/zsh/zprofile
+    ~/.zsh_aliases: config/zsh/zsh_aliases
+    ~/.zshenv: config/zsh/zshenv
+    ~/.zshrc: config/zsh/zshrc
+
+# ---------------------------------------------------------------------------------------------
+# --  Install
+# ---------------------------------------------------------------------------------------------
+- defaults:
+    shell:
+      stdin: true
+      stdout: true
+      stderr: true
+
+- shell:
+    -
+      description: setup shell environment
+      command: source $HOME/.zshenv
+- shell:
+    -
+      description: Installing/Updating Homebrew and formulea
+      command: $HOME/bin/brewit
+
+- shell:
+    -
+      description: Installing/updating sheldon plugins
+      command: "[ -s $HOME/.sheldon/plugins.toml ] && command -v sheldon >/dev/null 2>&1 && sheldon lock --update || exit 0"
+
+- shell:
+    - 
+      description: Downloading zimfw.zsh file 
+      command : "curl -fsSL -o ${ZIM_HOME}/zimfw.zsh https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh"
+    -
+      description: Installing zim modules if needed
+      command: "[[ ! ${ZIM_HOME}/init.zsh -nt ${ZDOTDIR:-${HOME}}/.zimrc ]] && source ${ZIM_HOME}/zimfw.zsh init -q || exit 0"
+
+- shell:
+    -
+      description: Installing/Updating Sdkman and candidates
+      command: $HOME/bin/sdkit
+
+- shell:
+    - 
+      description: Install Rust toolchain
+      command: $HOME/bin/rustit""
+
+- shell:
+    -
+      description: create vim unddo directory
+      command: "mkdir -p ~/.local/share/nvim/undodir"

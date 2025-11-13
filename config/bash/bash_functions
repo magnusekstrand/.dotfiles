@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+#
+# Bash functions that are nice to have with you
+
+bankid-test() {
+  BankIdDir = "$HOME/Library/Application Support/BankID"
+  [[ -d "$BankIdDir/Config.test" ]] || mkdir -p "$BankIdDir/Config.test"
+  echo "kundtest" >> "$HOME/Library/Application Support/BankID/Config.test/CavaServerSelector.txt"
+  [[ -d "$BankIdDir/Config.test" ]] || mv "$HOME/Library/Application Support/BankID/Config{,.prod}"
+  mv "$BankIdDir/Config.test" "$BankIdDir/Config"
+  echo '=== Bankid is now in TEST mode ==='
+}
+bankid-prod() {
+  BankIdDir = "$HOME/Library/Application Support/BankID"
+  [[ -d "$BankIdDir/Config.prod" ]] && echo "Production config is missing assuming that whe are already in production mode" && exit 0
+  rm -rf "$BankIdDir/Config"
+  mv "$BankIDDir/Config.prod" "$BankIDDir/Config"
+  echo '=== Bankid is now in PRODUCTION mode ==='
+}
+
+# show go version
+function go_version {
+    version=$(go version)
+    regex="(go[0-9].[0-9].[0-9])"
+    if [[ $version =~ $regex ]]; then 
+         echo ${BASH_REMATCH[1]}
+    fi
+}
+
+# and add to your PS1, for example
+# PS1="$(go_version) $ "
+
+cd_vgrsrc() {
+    cd /usr/local/gitlab/vgr
+}
+
+ssh_linux_nodes() {
+    ssh -i ~/.ssh/linux_nodes_rsa $*
+}
+
+# export DOCKER_HOST="unix:///mnt/wsl/shared-docker/docker.sock"
+
+#source <(kubectl completion zsh)
+
+#install_nvm() {
+#    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+#}
+
+#export NVM_DIR="$HOME/.nvm"
+#[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+#[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+
+docker_scrap_volumes() {
+    docker volume rm $(docker volume ls | grep -v DRIVER |  tr -s \  \\t | cut -f 2)
+}
+
+docker_scrap_containers() {
+    docker stop $(docker ps -a | grep -v CONTAINER | tr -s \  \\t | cut -f 1)
+    docker rm $(docker ps -a | grep -v CONTAINER | tr -s \  \\t | cut -f 1)
+}
+
+docker_scrap_images() {
+    docker image rm $(docker images | grep -v REPOSITORY | tr -s \  \\t | cut -f 3)
+}
+
+export KUBE_EDITOR=/usr/bin/vim
+
+k_get_ctxs() {
+    kubectl config get-contexts
+}
+
+k_current_ctx() {
+    kubectl config current-context
+}
+
+k_use_ctx() {
+    # Requires the context to use as argument
+    kubectl config use-context $1
+}
+
+k_icc_dev_login() {
+    kubectl vsphere login --server=sko-vcf-w01-sc01-api.vgregion.se \
+            --tanzu-kubernetes-cluster-namespace sko-vcf-w01-shared01-dev \
+            --insecure-skip-tls-verify\
+            --tanzu-kubernetes-cluster-name icc-dev
+    kubectl config get-contexts
+}
+
+k_icc_dev_use() {
+    kubectl config use-context icc-dev
+    kubectl config get-contexts
+}
+
+k_icc_test_login() {
+    kubectl vsphere login --server=sko-vcf-w01-sc01-api.vgregion.se \
+            --tanzu-kubernetes-cluster-namespace sko-vcf-w01-shared01-test \
+            --insecure-skip-tls-verify\
+            --tanzu-kubernetes-cluster-name icc-test
+    kubectl config get-contexts
+}
+
+k_icc_test_use() {
+    kubectl config use-context icc-test
+    kubectl config get-contexts
+}
+
+k_icc_qa_login() {
+    kubectl vsphere login --server=sko-vcf-w01-sc01-api.vgregion.se \
+            --tanzu-kubernetes-cluster-namespace sko-vcf-w01-shared01-test \
+            --insecure-skip-tls-verify\
+            --tanzu-kubernetes-cluster-name icc-qa
+    kubectl config get-contexts
+}
+
+k_icc_qa_use() {
+    kubectl config use-context icc-qa
+    kubectl config get-contexts
+}
+
+k_icc_prod_login() {
+    kubectl vsphere login --server=got-tanzu-cl01.vgregion.se \
+            --tanzu-kubernetes-cluster-namespace got-tanzu-cl01-shared01-prod \
+            --insecure-skip-tls-verify\
+            --tanzu-kubernetes-cluster-name icc-prod
+    kubectl config get-contexts
+}
+
+k_icc_prod_use() {
+    kubectl config use-context icc-prod
+    kubectl config get-contexts
+}
+
+km() {
+    minikube -p icc-local kubectl -- $@
+}
+
+# Takes 2 args: password encrypted-string (use single quotes)
+sec_prop_tool_decr() {
+    java -cp ~/opt/secure-properties-tool.jar com.mulesoft.tools.SecurePropertiesTool string decrypt AES CBC $@
+}
+
+# Takes 2 args: password plaintext-string (use single quotes)
+sec_prop_tool_encr() {
+    java -cp ~/opt/secure-properties-tool.jar com.mulesoft.tools.SecurePropertiesTool string encrypt AES CBC $@
+}
+
+mk_image_load() {
+    minikube -p icc-local image load $1
+}
+mk_image_ls() {
+    minikube -p icc-local image ls
+}
+mk_image_rm() {
+    minikube -p icc-local image rm $1
+}
+
+gray_local() {
+    mvn verify -Dgraybox -DtestDomain=local.k8s.vgregion.se
+}
+
+gray_test() {
+    mvn verify -Dgraybox -DtestDomain=rtjp-test.k8s.vgregion.se
+}

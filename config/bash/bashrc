@@ -1,0 +1,307 @@
+#!/usr/bin/env bash
+
+# =============================================================================================
+# Invoked as an interactive login shell, or with --login
+#   When Bash is invoked as an interactive login shell, or as a non-interactive shell 
+#   with the --login option, it first reads and executes commands from the file /etc/profile, 
+#   if that file exists. After reading that file, it looks for ~/.bash_profile, ~/.bash_login, 
+#   and ~/.profile, in that order, and reads and executes commands from the first one that 
+#   exists and is readable. The --noprofile option may be used when the shell is started to 
+#   inhibit this behavior.
+#
+# When a login shell exits, Bash reads and executes commands from the file ~/.bash_logout, 
+# if it exists.
+#
+# Invoked as an interactive non-login shell
+#   When an interactive shell that is not a login shell is started, Bash reads and executes 
+#   commands from ~/.bashrc, if that file exists. This may be inhibited by using the --norc 
+#   option. The --rcfile file option will force Bash to read and execute commands from file
+#   instead of ~/.bashrc.
+#
+# Idomatic usage 
+#  By default, Terminal starts the shell via /usr/bin/login, which makes the shell a 
+#  login shell. On every platform (not just Mac OS X) bash does not use .bashrc 
+#  for login shells (only /etc/profile and the first of .bash_profile, .bash_login, 
+#  .profile that exists and is readable). This is why "put source ~/.bashrc in 
+#  your .bash_profile" is standard advice
+#  
+#  So typically (or sooner or later), what you will encounter are non-login shells. So this 
+#  case is what you should write your config files for. This means putting most of your stuff 
+#  in ~/.bashrc, having exactly one of ~/.bash_profile, ~/.bash_login, and ~/.profile, 
+#  and sourcing ~/.bashrc from it.
+#
+#  On startup, bash executes any script labeled A in the table below, followed by 
+#  the first script B it finds. On exit, it executes any script labeled C.
+#
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |                |Interactive|Interactive|Non-       |Remote     |
+#  |                |login      |non-login  |interactive|shell      |
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |/etc/profile    |   A       |           |           |           |
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |/etc/bash.bashrc|           |    A      |           |           |
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |~/.bashrc       |           |    B      |           |    A      |
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |~/.bash_profile |   B1      |           |           |           |
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |~/.bash_login   |   B2      |           |           |           |
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |~/.profile      |   B3      |           |           |           |
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |BASH_ENV        |           |           |     A     |           |
+#  +----------------+-----------+-----------+-----------+-----------+
+#  |~/.bash_logout  |    C      |           |           |           |
+#  +----------------+-----------+-----------+-----------+-----------+
+# =============================================================================================
+
+echo "Running .bashrc"
+
+# Add SSH private key to the ssh-agent and store your passphrase in the keychain
+eval "$(ssh-agent -s)"
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+
+# XDG  Base Directory Specification
+# - https://specifications.freedesktop.org/basedir-spec/latest/
+# - https://wiki.archlinux.org/title/XDG_Base_Directory
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_STATE_HOME="$HOME/.local/state"
+# export $XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:="/run/user/$UID"}"
+
+# =============================================================================================
+#  1. These are executed only for interactive shells
+# =============================================================================================
+if [[ -n $PS1 ]]; then
+    : # These are executed only for interactive shells
+
+    
+# =============================================================================================
+#  2. These are executed only for NON-interactive shells
+# =============================================================================================
+else
+    : # Only for NON-interactive shells
+    
+fi
+# =============================================================================================
+#  3. These are executed only when it is a login shell
+# =============================================================================================
+if shopt -q login_shell ; then
+    : # These are executed only when it is a login shell
+    
+# =============================================================================================
+#  4. These are executed only when it is NOT a login shell
+# =============================================================================================
+else
+    : # Only when it is NOT a login shell
+    
+fi
+
+# =============================================================================================
+#  5. General configuration: stuff that always should be executed
+# =============================================================================================
+
+# OS variables
+case "$(uname)" in
+  Linux*)  export LINUX=1;;
+  CYGWIN*) export CYGWIN=1;;
+  OS400*)  export OS400=1;;
+  Darwin*) export OSX=1;;
+esac
+
+# ---------------------------------------------------------------------------------------------
+# Load shared shell run commands
+[ -f ~/.shrc ] && source ~/.shrc
+
+# add local bin before system bin
+export PATH=/usr/local/bin:$PATH
+# Add personal bin directory to the path
+[ -d ~/bin ] && export PATH=:~/bin:$PATH
+
+# require you to press Ctrl-D twice to exit the shell, just for safety
+export IGNOREEOF=1
+# Case-insensitive globbing (used in pathname expansion)
+shopt -s nocaseglob
+# Autocorrect typos in path names when using `cd`
+shopt -s cdspell
+# Change directories with variable names
+shopt -s cdable_vars
+# Lets files beginning with a . be matched without explicitly specifying the dot.
+export GLOBIGNORE=.
+# After each command, checks the windows size and changes lines and columns
+shopt -s checkwinsize  
+# use fignore to hide when tab complete
+export FIGNORE=$FIGNORE:DS_Store
+
+
+# ---------------------------------------------------------------------------------------------
+# Load functions  
+[ -f ~/.functions ] && source ~/.functions
+[ -f ~/.bash_functions ] && source ~/.bash_functions
+
+# ---------------------------------------------------------------------------------------------
+# Editors 
+#export EDITOR='mate -w'  # OS-X SPECIFIC - TextMate, w is to wait for TextMate window to close
+#export EDITOR='gedit'  #Linux/gnome
+export EDITOR='nano'  #Command line
+# Subversion 
+export SVN_EDITOR='${EDITOR}'
+
+# ---------------------------------------------------------------------------------------------
+# Hello messsage 
+echo -e "Kernel Information: " `uname -smr`
+[ -f /etc/system-release ] && echo -e "Linux Distribution: " `cat /etc/system-release`
+#echo -e "${COLOR_BROWN}`bash --version`"
+echo -ne "${COLOR_GRAY}Uptime: "; uptime
+echo -ne "${COLOR_GRAY}Server time is: "; date
+
+# ---------------------------------------------------------------------------------------------
+# Prompts: 
+PS1="\[${COLOR_GRAY}\]\u@\h:\[${COLOR_GREEN}\]\W\[${COLOR_NC}\] \$ "
+# export PS1="\[${COLOR_GREEN}\]\w > \[${COLOR_NC}\]"  # Primary prompt with only a path    
+# export PS1="\[${COLOR_RED}\]\w > \[${COLOR_NC}\]"  # Primary prompt for root user, to highlight when you're logged in as root
+# export PS1="\[${COLOR_GRAY}\]\u@\h \[${COLOR_GREEN}\]\w > \[${COLOR_NC}\]"  # Primary prompt with user, host, and path 
+
+# This runs before the prompt and sets the title of the xterm* window.  If you set the title in the prompt
+# weird wrapping errors occur on some systems, so this method is superior
+# Turn this off of you are running directly in the console on the machine
+export PROMPT_COMMAND='echo -ne "\033]0;${USER}@${HOSTNAME%%.*} ${PWD}"; echo -ne "\007"'  # user@host path
+export PS2='> '    # Secondary prompt
+export PS3='#? '   # Prompt 3
+export PS4='+'     # Prompt 4
+
+# install/load plugins with sheldon
+command -v sheldon >/dev/null 2>&1  && {
+  eval "$(sheldon --config-file ~/.config/sheldon/plugins.bash.toml source)"
+}
+
+function xtitle {  # change the title of your xterm* window
+  unset PROMPT_COMMAND
+  echo -ne "\033]0;$1\007" 
+}
+
+# Using Base16 for Shells https://github.com/chriskempson/base16-shell
+base16_theme="base16_gruvbox-dark-medium"
+type -f $base16_theme >/dev/null 2>&1 && eval $base16_theme
+
+
+# fast cd jumping 
+command -v zoxide >/dev/null 2>&1 && {
+  export _ZO-DATA_DIR="$HOME/.local/share"
+  eval "$(zoxide init bash)" 
+}
+
+# ---------------------------------------------------------------------------------------------
+# History: 
+# append to the history file when you exit a shell, don't overwrite it
+shopt -s histappend
+# keep the history between multiple bash sessions synced
+PROMPT_COMMAND="history -a;history -n;$PROMPT_COMMAND"
+# for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
+# Undocumented feature which sets the size to "unlimited".
+# http://stackoverflow.com/questions/9457233/unlimited-bash-history
+export HISTFILE="${XDG_STATE_HOME}"/bash/history
+export HISTFILESIZE=
+export HISTSIZE=
+# Add date and time to bash history
+export HISTTIMEFORMAT="[%F %T] "
+# Avoid succesive duplicates in the bash command history.
+HISTCONTROL=ignoredups:ignorespace
+
+# ---------------------------------------------------------------------------------------------
+# Bash command completion:
+
+# bash completion settings (actually, these are readline settings)
+bind "set completion-ignore-case on" # note: bind used instead of sticking these in .inputrc
+bind "set bell-style none"
+bind "set show-all-if-ambiguous On"
+
+# Turn on advanced bash completion if the file exists (get it here: http://www.caliban.org/bash/index.shtml#completion)
+[ -f /etc/bash_completion ] && source /etc/bash_completion
+
+# source kubectl tab completion
+command -v kubectl >/dev/null 2>&1 && source <(kubectl completion bash)
+# source openshift tab completion
+command -v oc >/dev/null 2>&1 && source <(oc completion bash)
+
+
+# ---------------------------------------------------------------------------------------------
+# fzf for fuzzy file mathing
+command -v fzf >/dev/null 2>&1 && {
+  for file in "$XDG_CONFIG_HOME"/fzf/*.zsh; do
+      source "$file"
+  done
+  # Set ag as the default source for fzf
+  command -v ag >/dev/null 2>&1 && export FZF_DEFAULT_COMMAND='ag -g ""'
+}
+
+# Use openssl from homebrew instead
+command -v brew >/dev/null 2>&1 && [ -d $(brew --prefix openssl)/bin ] && export PATH=$(brew --prefix openssl)/bin:$PATH
+
+# Java: Use jenv to handle versions
+#command -v jenv >/dev/null 2>&1 && {
+#  export PATH="$HOME/.jenv/bin:$PATH"
+#  eval "$(jenv init -)"
+#  export JAVA_HOME=$HOME/.jenv/fake-java-home
+#}
+
+# Maven
+#M2_VERSION=3.3.9
+#export M2_HOME="$HOME/opt/maven/$M2_VERSION" && export PATH="$M2_HOME/bin:$PATH"
+# set heap size
+#export MAVEN_OPTS="-Xmx1024m -XX:MaxPermSize=512m -Djava.awt.headless=true"
+# with debug
+#export MAVEN_OPTS="$MAVEN_OPTS -Xdebug -Xnoagent -Djava.compiler=NONE -Xrunjdwp:transport=dt_socket,server=y,suspend=y,address=8000"
+
+# Android
+[ -d "/usr/local/opt/android-sdk" ] && {
+  export ANDROID_HOME="/usr/local/opt/android-sdk" 
+  export PATH="${PATH}:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools"
+}
+
+# Golang
+[ -f ~/.golangrc ] && source ~/.golangrc
+# Installing go with homebrew instead of gvm
+# use gvm - Go Version Manager
+#[[ -s "$HOME/.gvm/scripts/gvm" ]]  && source "$HOME/.gvm/scripts/gvm"
+
+# Rust
+[ -d "$HOME/.cargo/bin" ] && {
+  source "$HOME/.cargo/env"
+  rustup completions bash > ~/.local/share/bash-completion/completions/rustup
+}
+
+# rvm
+[[ -s "$HOME/.rvm/scripts/rvm" ]] && {
+  source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
+  export PATH=$PATH:$HOME/.rvm/bin # Add RVM to PATH for scripting
+}
+
+# sdkman
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && {
+  # disable GVM alias
+  sed -i.bak 's/^\(sdkman_disable_gvm_alias=\).*/\1true/' "$SDKMAN_DIR/etc/config"
+  # source sdkman  
+  source "$SDKMAN_DIR/bin/sdkman-init.sh" 
+}
+
+# rancher desktop
+[[ -d "$HOME/.rd/bin" ]] && {
+  export PATH=$PATH:$HOME/.rd/bin  # put it last in the path
+  source <(rdctl completion bash)
+}
+
+# Add personal bin directory to the path
+export PATH=$HOME/bin:$HOME/.local/bin:$PATH
+
+# Aliases 
+[ -f ~/.aliases ] && source ~/.aliases
+[ -f ~/.bash_aliases ] && source ~/.bash_aliases
+
+export PATH="$PATH:$HOME/.rvm/bin" # Add RVM to PATH for scripting
+
+### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
+export PATH="/Users/magnus/.rd/bin:$PATH"
+### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)

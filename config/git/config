@@ -1,0 +1,119 @@
+# /* vim: set filetype=conf : */
+
+# NOTE: git does not resolve $XDG_CONFIG_HOME, use absolute path with tilde instead
+#
+[include]
+  path = ~/.config/delta/themes/catppuccin.gitconfig
+  path = ~/.config/git/alias
+  path = ~/.config/git/config.local
+# Load private config, not to be pushed to repo
+[init]
+	defaultBranch = main
+[user]
+	name = Magnus Ekstrand
+	email = magnus©ekstrand.net
+	signingkey = /Users/magnus/.ssh/id_ed25519.pub
+[core]
+  pager = delta
+	excludesfile = ~/.config/git/ignore_global
+	autocrlf = false
+[color]
+  diff = auto
+  status = auto
+  branch = auto
+  interactive = auto
+  ui = auto
+[color "branch"]
+  current = yellow reverse
+  local = yellow
+  remote = green
+[color "diff"]
+  meta = blue bold
+  frag = yellow
+  old = red
+  new = green
+[color "status"]
+  added = green
+  changed = yellow
+  untracked = red
+[fetch]
+	prune = true
+
+[pull]
+	ff = only
+
+[push]
+	default = simple
+	autoSetupRemote = true
+
+[commit]
+  template = ~/.config/git/commit_msg
+	gpgsign = true
+
+[tag]
+	forceSignAnnotated = true
+
+[status]
+  # make sure status is submodule aware
+	submoduleSummary = true
+[interactive]
+    diffFilter = delta --color-only
+[diff]
+  # console tool
+  tool = icdiff
+  # gui tool
+  guitool = vscode
+  # include submodules when diff
+	submodule = log
+  colorMoved = default
+[difftool]
+    prompt = false
+[merge]
+    tool = vscode
+    conflictstyle = diff3
+[mergetool]
+    prompt = false
+[pager]
+  difftool = true
+# icdiff
+[difftool "icdiff"]
+  cmd = icdiff --line-numbers \"$LOCAL\" \"$REMOTE\"
+  #sourcetree
+[difftool "stree"]
+	cmd = opendiff \"$LOCAL\" \"$REMOTE\"
+	path =
+[mergetool "stree"]
+	cmd = /Applications/Sourcetree.app/Contents/Resources/opendiff-w.sh \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"
+	trustExitCode = true
+# vscode
+[difftool "vscode"]
+  cmd = code --wait --diff \"$LOCAL\" \"$REMOTE\"
+[mergetool "vscode"]
+  cmd = code --wait $MERGED
+# kdiff3
+[difftool "kdiff3"]
+    cmd = /Applications/kdiff3.app/Contents/MacOS/kdiff3
+    trustExitCode = false
+[mergetool "kdiff3"]
+    cmd = /Applications/kdiff3.app/Contents/MacOS/kdiff3
+    trustExitCode = false
+[delta]
+    features = catppuccin-macchiato
+    navigate = true
+    line-numbers = true
+    side-by-side = true
+    true-color = always
+    hyperlinks = true
+
+# credits:
+# http://haacked.com/archive/2014/07/28/github-flow-aliases/
+# http://nuclearsquid.com/writings/git-tricks-tips-workflows/
+
+[ghq]
+	root = ~/Repos
+[branch]
+	sort = -committerdate
+[gpg]
+	format = ssh
+[safe]
+	directory = /usr/local/gitlab/vgr/integration/customer-solutions/integration-components/buffered-proxy

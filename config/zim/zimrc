@@ -1,0 +1,33 @@
+
+# -------
+# Modules
+# -------
+
+# sets sane zsh built-in environment options.
+zmodule environment
+# applies correct bindkeys for input events.
+zmodule input
+# additional completion definitions for zsh.
+zmodule zsh-users/zsh-completions
+# fish-like autosuggestions for zsh.
+zmodule zsh-users/zsh-autosuggestions
+# fish-like syntax highlighting for zsh.
+# zsh-users/zsh-syntax-highlighting must be sourced after completion
+zmodule zsh-users/zsh-syntax-highlighting
+# fish-like history search (up arrow) for zsh.
+# zsh-users/zsh-history-substring-search must be sourced after zsh-users/zsh-syntax-highlighting
+zmodule zsh-users/zsh-history-substring-search
+# base16 for shells
+zmodule chriskempson/base16-shell
+# vi-mode
+zmodule woefe/vi-mode.zsh --source vi-mode.plugin.zsh
+# system clipboard key bindings for zsh line editor
+# similar to what `set clipboard=unnamed` does for vim
+zmodule kutsan/zsh-system-clipboard
+# Minimalistic, powerful and extremely customizable Zsh prompt
+zmodule spaceship-prompt/spaceship-flutter
+zmodule spaceship-prompt/spaceship-prompt --name spaceship --no-submodules
+# interactive jq expressions
+zmodule reegnz/jq-zsh-plugin
+# replace zsh's default completion selection menu with fzf
+zmodule Aloxaf/fzf-tab

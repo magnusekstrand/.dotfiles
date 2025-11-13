@@ -1,0 +1,6 @@
+#!/usr/bin/env zsh
+#
+# zsh Aliases
+
+alias '$'=''
+alias help='run-help'

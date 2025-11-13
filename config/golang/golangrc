@@ -1,0 +1,7 @@
+# .golangrc
+
+export GOPATH="$XDG_DATA_HOME"/go
+export PATH="$GOPATH/bin:$PATH"
+
+# turn on modules when not inside GOPATH/src
+export GO111MODULE=auto
